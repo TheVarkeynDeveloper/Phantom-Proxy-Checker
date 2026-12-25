@@ -639,7 +639,7 @@ function updateAccountButton() {
     button.textContent = "Hesap / Giriş";
     return;
   }
-  button.textContent = (currentUser.isVip ? "✦ " : "") + currentUser.displayName;
+  button.textContent = (currentUser.isVip ? "✦ " : "") + "HESABIM · " + currentUser.displayName;
 }
 function renderProfile() {
   if (!currentUser) return;
@@ -722,7 +722,8 @@ async function submitAuth(event) {
     hideModal("authModal");
     updateAccountButton();
     renderAiState();
-    toast(authMode === "register" ? "Hesabın oluşturuldu." : "Giriş başarılı.");
+    if (authMode === "register") { renderProfile(); showModal("profileModal"); }
+    toast(authMode === "register" ? "Hesabın oluşturuldu. Hesap paneli açıldı." : "Giriş başarılı.");
     $("authForm").reset();
   } catch (error) {
     $("authMessage").textContent = error.message;
