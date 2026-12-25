@@ -77,3 +77,15 @@ kbd{font:inherit;padding:3px 5px;background:#27313b;border:1px solid #3a4652;bor
 @media(max-width:880px){.app-shell{grid-template-columns:1fr;padding-top:15px}.sidebar{position:static;height:auto;min-height:0;max-height:none}.asset-list{max-height:155px;min-height:40px}.sidebar-bottom{margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:9px}.vip-mini{margin:0}.zip-info{display:flex;flex-direction:column;justify-content:center}.editor-layout{grid-template-columns:1fr 300px}.canvas-panel{min-height:530px}.canvas-stage{min-height:400px}}
 @media(max-width:680px){.topbar{height:66px;padding:0 13px}.brand-mark{height:34px;width:34px}.brand-copy strong{font-size:10px;letter-spacing:.7px}.brand-copy small{font-size:7px;letter-spacing:1px}.save-state{display:none}.top-actions{gap:6px}.top-actions .button{padding:0 10px;min-height:35px;font-size:8px}.app-shell{padding:14px 10px 30px}.workspace-head{align-items:flex-start;flex-direction:column;gap:11px}.workspace-head p{max-width:360px;line-height:1.5}.head-badges{padding:0}.editor-layout{grid-template-columns:1fr}.canvas-panel{min-height:450px}.canvas-stage{min-height:325px;padding:15px}#textureCanvas{width:min(75vw,340px);height:min(75vw,340px);max-width:75vw;max-height:75vw}.canvas-footer{font-size:8px;padding:10px;flex-wrap:wrap}.inspector{padding:14px}.bottom-strip{grid-template-columns:1fr 1fr}.strip-item:nth-child(3){grid-column:1/-1}.strip-tip{grid-column:1/-1}.footer{font-size:7px}.sidebar{padding:15px}.modal-card{padding:22px}.palette{grid-template-columns:repeat(9,minmax(0,1fr))}}
 @media(max-width:380px){.brand-copy small{display:none}.top-actions .button-ghost{display:none}.category{padding:8px}.canvas-toolbar{padding:9px}.tool-button{min-width:29px;height:29px}.zoom-control{gap:3px}.sidebar-bottom{grid-template-columns:1fr}.vip-mini{min-height:56px}}
+
+.canvas-grid-wrap{position:relative}
+#gridCanvas{position:absolute;left:5px;top:5px;width:384px;height:384px;max-width:min(70vw,46vh);max-height:min(70vw,46vh);pointer-events:none}
+#textureCanvas.zoom-50,#gridCanvas.zoom-50{width:192px;height:192px}
+#textureCanvas.zoom-75,#gridCanvas.zoom-75{width:288px;height:288px}
+#textureCanvas.zoom-100,#gridCanvas.zoom-100{width:384px;height:384px}
+#textureCanvas.zoom-125,#gridCanvas.zoom-125{width:480px;height:480px}
+#textureCanvas.zoom-150,#gridCanvas.zoom-150{width:576px;height:576px}
+#textureCanvas.zoom-200,#gridCanvas.zoom-200{width:768px;height:768px}
+@media(max-width:1180px){#gridCanvas{width:340px;height:340px}#textureCanvas.zoom-100,#gridCanvas.zoom-100{width:340px;height:340px}}
+@media(max-width:880px){#gridCanvas{width:340px;height:340px;max-width:70vw;max-height:70vw}}
+@media(max-width:680px){#gridCanvas{width:min(75vw,340px);height:min(75vw,340px);max-width:75vw;max-height:75vw}#textureCanvas.zoom-100,#gridCanvas.zoom-100{width:min(75vw,340px);height:min(75vw,340px)}}
