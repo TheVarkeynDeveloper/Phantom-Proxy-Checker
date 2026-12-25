@@ -209,7 +209,7 @@ app.get("/healthz", async (_req, res) => {
 });
 
 app.get("/api/config", (_req, res) => {
-  res.json({ aiConfigured: Boolean(process.env.OPENAI_API_KEY), aiModel: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2" });
+  res.json({ aiConfigured: Boolean(process.env.OPENAI_API_KEY), aiModel: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare" });
 });
 
 const authLimiter = rateLimit({
@@ -351,7 +351,7 @@ app.post("/api/ai/generate", requireAuth, (req, res, next) => {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2",
+        model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare",
         prompt: finalPrompt,
         size: "1024x1024",
         quality: "low",
@@ -367,7 +367,7 @@ app.post("/api/ai/generate", requireAuth, (req, res, next) => {
     }
     const imageBase64 = payload?.data?.[0]?.b64_json;
     if (!imageBase64 || typeof imageBase64 !== "string") return jsonError(res, 502, "AI sağlayıcısından kullanılabilir PNG yanıtı gelmedi.");
-    res.json({ imageBase64, mimeType: "image/png", model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2" });
+    res.json({ imageBase64, mimeType: "image/png", model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare" });
   } catch (error) {
     if (error.name === "TimeoutError") return jsonError(res, 504, "AI görsel üretimi zaman aşımına uğradı.");
     next(error);
