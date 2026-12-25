@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131a">
+  <meta name="description" content="Minecraft Java için tarayıcı tabanlı pixel-art Resource Pack editörü.">
+  <title>Minecraft Texture Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/vendor/jszip.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Minecraft Texture Studio ana sayfa">
+      <span class="brand-mark">M</span>
+      <span class="brand-copy"><strong>MINECRAFT <em>TEXTURE</em> STUDIO</strong><small>JAVA RESOURCE PACK WORKSHOP</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="saveState" class="save-state"><i></i> Yerel kayıt açık</span>
+      <button class="button button-ghost" id="accountButton">Hesap / Giriş</button>
+      <button class="button button-primary" id="exportTop">ZIP İNDİR <span>↓</span></button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="panel-heading"><span>PROJE AYARLARI</span><span class="tiny-dot"></span></div>
+      <label class="field-label" for="packName">PAKET ADI</label>
+      <input class="text-input" id="packName" maxlength="48" value="Benim Texture Pack'im">
+      <label class="field-label" for="packDescription">AÇIKLAMA</label>
+      <textarea class="text-input description-input" id="packDescription" maxlength="120" rows="2">Minecraft için özel hazırlanmış kaynak paketi.</textarea>
+      <label class="field-label" for="versionSelect">MINECRAFT JAVA SÜRÜMÜ</label>
+      <select class="text-input" id="versionSelect"></select>
+      <div class="version-meta"><span>Pack format</span><strong id="packFormat">1</strong></div>
+      <label class="field-label" for="resolutionSelect">ÇİZİM ÇÖZÜNÜRLÜĞÜ</label>
+      <select class="text-input" id="resolutionSelect">
+        <option value="16">16 × 16 · Klasik</option>
+        <option value="32">32 × 32</option>
+        <option value="64">64 × 64</option>
+        <option value="128">128 × 128</option>
+      </select>
+      <div class="sidebar-divider"></div>
+      <div class="panel-heading"><span>DOKU KÜTÜPHANESİ</span><span id="assetCount" class="count-pill">0</span></div>
+      <div class="category-grid" id="categoryGrid">
+        <button class="category active" data-kind="block"><span class="category-icon">▦</span><span>Bloklar</span></button>
+        <button class="category" data-kind="item"><span class="category-icon">◇</span><span>Eşyalar</span></button>
+        <button class="category" data-kind="gui"><span class="category-icon">▤</span><span>Arayüz</span></button>
+        <button class="category" data-kind="crosshair"><span class="category-icon">＋</span><span>Crosshair</span></button>
+      </div>
+      <div id="assetList" class="asset-list"><div class="empty-assets">Henüz kaydedilmiş doku yok.</div></div>
+      <div class="sidebar-bottom">
+        <div class="vip-mini"><span class="vip-star">✦</span><div><strong>AI TEXTURE LAB</strong><small id="vipStatus">Yalnızca VIP üyeler</small></div><span class="lock-icon">▣</span></div>
+        <div class="zip-info"><span>PAKETİN GERÇEK ZIP BOYUTU</span><strong id="zipSize">Hesaplanıyor…</strong></div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-head">
+        <div><div class="eyebrow">PIXEL WORKSPACE / <span id="activeCategoryLabel">BLOCK EDITOR</span></div><h1>Dokunu oluştur.</h1><p>Her piksel senin kontrolünde. Çalışman bu tarayıcıda otomatik saklanır.</p></div>
+        <div class="head-badges"><span class="status-chip"><i></i> EDITOR READY</span><span class="version-chip" id="currentVersionChip">JAVA 1.8</span></div>
+      </div>
+
+      <div class="editor-layout">
+        <section class="canvas-panel panel">
+          <div class="canvas-toolbar">
+            <div class="tool-group">
+              <button class="tool-button active" data-tool="pen" title="Kalem (B)">✎</button>
+              <button class="tool-button" data-tool="eraser" title="Silgi (E)">▱</button>
+              <button class="tool-button" data-tool="fill" title="Boya kovası (G)">▨</button>
+              <button class="tool-button" data-tool="picker" title="Renk seçici (I)">⌖</button>
+            </div>
+            <div class="tool-group">
+              <button class="tool-button" id="undoButton" title="Geri al">↶</button>
+              <button class="tool-button" id="redoButton" title="Yinele">↷</button>
+              <button class="tool-button" id="clearButton" title="Temizle">⌫</button>
+            </div>
+            <div class="zoom-control"><button id="zoomOut" class="tool-button">−</button><span id="zoomValue">100%</span><button id="zoomIn" class="tool-button">+</button></div>
+          </div>
+          <div class="canvas-stage" id="canvasStage">
+            <div class="canvas-grid-wrap" id="canvasWrap"><canvas id="textureCanvas" width="16" height="16" aria-label="Piksel çizim alanı"></canvas></div>
+          </div>
+          <div class="canvas-footer">
+            <span id="canvasDimensions">16 × 16 px</span>
+            <span><kbd>Sol tık</kbd> boya <kbd>Sağ tık</kbd> sil</span>
+            <span class="grid-toggle"><input type="checkbox" id="gridToggle" checked><label for="gridToggle">Izgara</label></span>
+          </div>
+        </section>
+
+        <aside class="inspector panel">
+          <div class="inspector-title"><div><span class="eyebrow">TEXTURE PROPERTIES</span><h2>Doku ayarları</h2></div><span class="inspector-icon">◈</span></div>
+          <label class="field-label" for="textureName">DOKU İSMİ</label>
+          <input class="text-input" id="textureName" value="custom_texture" maxlength="48">
+          <label class="field-label" for="texturePath">DOSYA YOLU</label>
+          <input class="text-input path-input" id="texturePath" value="assets/minecraft/textures/blocks/custom_texture.png">
+          <div class="color-row"><div><label class="field-label" for="colorPicker">AKTİF RENK</label><div class="color-entry"><input type="color" id="colorPicker" value="#52d88b"><input class="text-input color-hex" id="colorHex" value="#52D88B" maxlength="7"></div></div><button id="addColorButton" class="button button-ghost swatch-add">+ PALET</button></div>
+          <div class="field-label">RENK PALETİ</div>
+          <div class="palette" id="palette">
+            <button class="swatch selected" data-color="#52d88b" style="--swatch:#52d88b"></button>
+            <button class="swatch" data-color="#d5f2e2" style="--swatch:#d5f2e2"></button>
+            <button class="swatch" data-color="#263c34" style="--swatch:#263c34"></button>
+            <button class="swatch" data-color="#efb84b" style="--swatch:#efb84b"></button>
+            <button class="swatch" data-color="#5d9df4" style="--swatch:#5d9df4"></button>
+            <button class="swatch" data-color="#bb8cff" style="--swatch:#bb8cff"></button>
+            <button class="swatch" data-color="#f37a86" style="--swatch:#f37a86"></button>
+            <button class="swatch" data-color="#f3f3f3" style="--swatch:#f3f3f3"></button>
+            <button class="swatch" data-color="#222831" style="--swatch:#222831"></button>
+          </div>
+          <div class="inspector-divider"></div>
+          <label class="field-label">GÖRSEL İÇE AKTAR</label>
+          <label class="upload-zone" for="imageUpload"><span class="upload-icon">↥</span><strong>PNG görsel seç</strong><small>Şeffaf PNG desteklenir · en fazla 8 MB</small><input type="file" id="imageUpload" accept="image/png,image/webp,image/jpeg"></label>
+          <div id="legacyAtlasBox" class="legacy-atlas hidden">
+            <strong>Eski sürüm crosshair atlası</strong>
+            <p>1.8–1.20.1 için mevcut <code>icons.png</code> dosyanı yükle. Crosshair sol üstteki 16×16 alana eklenir; diğer HUD ikonları korunur.</p>
+            <label class="button button-ghost file-button" for="atlasUpload">icons.png seç<input type="file" id="atlasUpload" accept="image/png"></label>
+            <span id="atlasStatus" class="tiny-help">Atlas henüz eklenmedi.</span>
+          </div>
+          <div class="inspector-divider"></div>
+          <div class="ai-card">
+            <div class="ai-card-head"><span class="ai-spark">✦</span><div><strong>AI İLE ÇİZDİR</strong><small id="aiHint">Sadece VIP üyeler kullanabilir</small></div><span class="vip-tag">VIP</span></div>
+            <textarea id="aiPrompt" class="text-input ai-prompt" maxlength="500" rows="2" placeholder="Örn: buz kristalli, mavi tonlarda elmas kılıç dokusu..."></textarea>
+            <button id="aiGenerate" class="button button-ai" disabled>✦ AI İLE DOKU OLUŞTUR</button>
+            <div id="aiMessage" class="ai-message">AI üretimi için VIP üyelik ve sunucu API anahtarı gerekir.</div>
+          </div>
+          <div class="save-actions">
+            <button class="button button-primary full-button" id="saveTexture">DOKUYU KÜTÜPHANEYE EKLE <span>＋</span></button>
+            <button class="button button-ghost full-button" id="exportButton">RESOURCE PACK ZIP OLUŞTUR <span>↓</span></button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="bottom-strip">
+        <div class="strip-item"><span class="strip-icon">▦</span><div><strong id="stripAssetCount">0 doku</strong><small>Pakete eklenen dokular</small></div></div>
+        <div class="strip-item"><span class="strip-icon">⌁</span><div><strong id="stripVersion">Java 1.8</strong><small>Hedef sürüm</small></div></div>
+        <div class="strip-item"><span class="strip-icon">⬡</span><div><strong id="stripFormat">Format 1</strong><small>Resource pack metadata</small></div></div>
+        <div class="strip-tip"><span>✦</span> İpucu: PNG yükleyebilir veya pikselleri tek tek çizebilirsin.</div>
+      </section>
+      <footer class="footer"><span>MINECRAFT TEXTURE STUDIO</span><span>Java Edition · Pixel editor · ZIP export</span></footer>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <button class="modal-close" data-close-modal="authModal" aria-label="Kapat">×</button>
+      <div class="modal-logo">M</div><div class="eyebrow">YOUR STUDIO ACCOUNT</div><h2 id="authTitle">Hesabına giriş yap.</h2><p class="modal-subtitle">Projelerini ve VIP özelliklerini yönet.</p>
+      <div class="auth-tabs"><button class="auth-tab active" data-auth-mode="login">Giriş yap</button><button class="auth-tab" data-auth-mode="register">Hesap oluştur</button></div>
+      <form id="authForm">
+        <label class="field-label" for="authEmail">E-POSTA</label><input class="text-input" id="authEmail" type="email" autocomplete="email" required maxlength="254">
+        <label class="field-label" for="authName" id="authNameLabel">KULLANICI ADI</label><input class="text-input hidden" id="authName" autocomplete="nickname" maxlength="32">
+        <label class="field-label" for="authPassword">ŞİFRE</label><input class="text-input" id="authPassword" type="password" autocomplete="current-password" required minlength="10" maxlength="128">
+        <button class="button button-primary full-button" id="authSubmit" type="submit">GİRİŞ YAP</button><p class="form-message" id="authMessage"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-card">
+      <button class="modal-close" data-close-modal="adminModal" aria-label="Kapat">×</button>
+      <div class="eyebrow">OWNER CONTROL</div><h2 id="adminTitle">Yönetici kurulumu</h2><p class="modal-subtitle">Bu işlem yalnızca ilk yönetici için bir kez kullanılabilir.</p>
+      <form id="adminForm"><label class="field-label" for="adminToken">KURULUM ANAHTARI</label><input class="text-input" id="adminToken" type="password" required autocomplete="off"><button class="button button-primary full-button" type="submit">YÖNETİCİ OLARAK AYARLA</button><p class="form-message" id="adminMessage"></p></form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="modal-card">
+      <button class="modal-close" data-close-modal="profileModal" aria-label="Kapat">×</button>
+      <div class="eyebrow">STUDIO ACCOUNT</div><h2 id="profileTitle">Hesabın</h2><div id="profileInfo" class="profile-info"></div>
+      <div id="adminTools" class="hidden"><div class="inspector-divider"></div><h3>Üyeler / VIP yönetimi</h3><div id="userList" class="user-list"></div></div>
+      <button class="button button-primary full-button" id="claimAdmin">YÖNETİCİ KURULUMU</button>
+      <button class="button button-ghost full-button" id="logoutButton">ÇIKIŞ YAP</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
