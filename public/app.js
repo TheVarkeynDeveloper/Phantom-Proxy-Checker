@@ -187,8 +187,6 @@ function snapshot() {
 function updateUndoRedo() {
   $("undoButton").disabled = undoStack.length === 0;
   $("redoButton").disabled = redoStack.length === 0;
-  $("undoButton").style.opacity = undoStack.length ? "1" : ".45";
-  $("redoButton").style.opacity = redoStack.length ? "1" : ".45";
 }
 function loadDataUrlToCanvas(dataUrl, recordHistory) {
   const img = new Image();
@@ -326,12 +324,15 @@ function updatePathFromInputs() {
   $("textureName").value = name;
   $("texturePath").value = defaultPath(activeKind, name, getSelectedVersion());
 }
-function setKind(kind) {
+function setKind(kind, resetDraft) {
   activeKind = kind;
   document.querySelectorAll(".category").forEach((node) => node.classList.toggle("active", node.dataset.kind === kind));
   $("activeCategoryLabel").textContent = KIND_LABELS[kind] + " EDITOR";
-  $("textureName").value = kind === "block" ? "custom_block" : kind === "item" ? "custom_item" : kind === "crosshair" ? "custom_crosshair" : "custom_gui";
-  updatePathFromInputs();
+  if (resetDraft !== false) {
+    $("textureName").value = kind === "block" ? "custom_block" : kind === "item" ? "custom_item" : kind === "crosshair" ? "custom_crosshair" : "custom_gui";
+    $("texturePath").dataset.custom = "";
+    updatePathFromInputs();
+  }
   $("legacyAtlasBox").classList.toggle("hidden", kind !== "crosshair" || isModernCrosshair(getSelectedVersion()));
   $("aiPrompt").placeholder = kind === "block" ? "Örn: yosunlu taş, zümrüt damarları ve yumuşak yeşil tonlar..." : kind === "crosshair" ? "Örn: ince, simetrik, turkuaz piksel crosshair..." : kind === "gui" ? "Örn: koyu mor envanter çerçevesi..." : "Örn: buz kristalli, mavi tonlarda elmas kılıç...";
   renderAiState();
@@ -876,7 +877,7 @@ async function init() {
   loadStoredState();
   $("versionSelect").value = VERSION_FORMATS[getSelectedVersion()] ? getSelectedVersion() : "1.8";
   updateVersionUI();
-  setKind(activeKind);
+  setKind(activeKind, false);
   setColor(activeColor);
   updateUndoRedo();
   renderAssets();
