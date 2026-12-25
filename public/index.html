@@ -79,7 +79,7 @@
             <div class="zoom-control"><button id="zoomOut" class="tool-button">−</button><span id="zoomValue">100%</span><button id="zoomIn" class="tool-button">+</button></div>
           </div>
           <div class="canvas-stage" id="canvasStage">
-            <div class="canvas-grid-wrap" id="canvasWrap"><canvas id="textureCanvas" width="16" height="16" aria-label="Piksel çizim alanı"></canvas></div>
+            <div class="canvas-grid-wrap" id="canvasWrap"><canvas id="textureCanvas" width="16" height="16" aria-label="Piksel çizim alanı"></canvas><canvas id="gridCanvas" aria-hidden="true"></canvas></div>
           </div>
           <div class="canvas-footer">
             <span id="canvasDimensions">16 × 16 px</span>
@@ -97,15 +97,15 @@
           <div class="color-row"><div><label class="field-label" for="colorPicker">AKTİF RENK</label><div class="color-entry"><input type="color" id="colorPicker" value="#52d88b"><input class="text-input color-hex" id="colorHex" value="#52D88B" maxlength="7"></div></div><button id="addColorButton" class="button button-ghost swatch-add">+ PALET</button></div>
           <div class="field-label">RENK PALETİ</div>
           <div class="palette" id="palette">
-            <button class="swatch selected" data-color="#52d88b" style="--swatch:#52d88b"></button>
-            <button class="swatch" data-color="#d5f2e2" style="--swatch:#d5f2e2"></button>
-            <button class="swatch" data-color="#263c34" style="--swatch:#263c34"></button>
-            <button class="swatch" data-color="#efb84b" style="--swatch:#efb84b"></button>
-            <button class="swatch" data-color="#5d9df4" style="--swatch:#5d9df4"></button>
-            <button class="swatch" data-color="#bb8cff" style="--swatch:#bb8cff"></button>
-            <button class="swatch" data-color="#f37a86" style="--swatch:#f37a86"></button>
-            <button class="swatch" data-color="#f3f3f3" style="--swatch:#f3f3f3"></button>
-            <button class="swatch" data-color="#222831" style="--swatch:#222831"></button>
+            <button class="swatch selected" data-color="#52d88b"></button>
+            <button class="swatch" data-color="#d5f2e2"></button>
+            <button class="swatch" data-color="#263c34"></button>
+            <button class="swatch" data-color="#efb84b"></button>
+            <button class="swatch" data-color="#5d9df4"></button>
+            <button class="swatch" data-color="#bb8cff"></button>
+            <button class="swatch" data-color="#f37a86"></button>
+            <button class="swatch" data-color="#f3f3f3"></button>
+            <button class="swatch" data-color="#222831"></button>
           </div>
           <div class="inspector-divider"></div>
           <label class="field-label">GÖRSEL İÇE AKTAR</label>
