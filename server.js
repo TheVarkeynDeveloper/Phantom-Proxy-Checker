@@ -15,9 +15,8 @@ const COOKIE_NAME = "mts_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
-if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
-  throw new Error("SESSION_SECRET must be at least 32 characters");
-}
+let SESSION_SECRET = process.env.SESSION_SECRET || "";
+let runtimeAdminSetupToken = process.env.ADMIN_SETUP_TOKEN || "";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -69,7 +68,7 @@ function safeEqual(a, b) {
 
 function signSession(payload) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signature = crypto.createHmac("sha256", process.env.SESSION_SECRET).update(body).digest("base64url");
+  const signature = crypto.createHmac("sha256", SESSION_SECRET).update(body).digest("base64url");
   return body + "." + signature;
 }
 
@@ -160,10 +159,44 @@ async function ensureDatabase() {
     CREATE INDEX IF NOT EXISTS users_created_at_idx ON users(created_at DESC);
     CREATE TABLE IF NOT EXISTS site_settings (
       id boolean PRIMARY KEY DEFAULT true CHECK (id = true),
-      admin_claimed_at timestamptz
+      admin_claimed_at timestamptz,
+      session_secret text,
+      admin_setup_token text
     );
+    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS session_secret text;
+    ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS admin_setup_token text;
     INSERT INTO site_settings (id) VALUES (true) ON CONFLICT (id) DO NOTHING;
   `);
+}
+
+async function ensureRuntimeSecrets() {
+  const current = await pool.query("SELECT session_secret, admin_setup_token, admin_claimed_at FROM site_settings WHERE id = true");
+  const row = current.rows[0];
+  if (!SESSION_SECRET) {
+    SESSION_SECRET = row?.session_secret || "";
+    if (!SESSION_SECRET) {
+      const candidate = crypto.randomBytes(48).toString("base64url");
+      const saved = await pool.query(
+        "UPDATE site_settings SET session_secret = $1 WHERE id = true AND session_secret IS NULL RETURNING session_secret",
+        [candidate]
+      );
+      SESSION_SECRET = saved.rows[0]?.session_secret ||
+        (await pool.query("SELECT session_secret FROM site_settings WHERE id = true")).rows[0].session_secret;
+    }
+  }
+  if (!runtimeAdminSetupToken && !row?.admin_claimed_at) {
+    runtimeAdminSetupToken = row?.admin_setup_token || "";
+    if (!runtimeAdminSetupToken) {
+      const candidate = crypto.randomBytes(24).toString("base64url");
+      const saved = await pool.query(
+        "UPDATE site_settings SET admin_setup_token = $1 WHERE id = true AND admin_setup_token IS NULL RETURNING admin_setup_token",
+        [candidate]
+      );
+      runtimeAdminSetupToken = saved.rows[0]?.admin_setup_token ||
+        (await pool.query("SELECT admin_setup_token FROM site_settings WHERE id = true")).rows[0].admin_setup_token;
+    }
+    if (runtimeAdminSetupToken) console.log("ONE_TIME_ADMIN_SETUP_TOKEN=" + runtimeAdminSetupToken);
+  }
 }
 
 app.get("/healthz", async (_req, res) => {
@@ -236,7 +269,7 @@ app.get("/api/me", requireAuth, (req, res) => {
 
 app.post("/api/admin/claim", requireAuth, async (req, res, next) => {
   const supplied = String(req.body?.token || "");
-  const expected = process.env.ADMIN_SETUP_TOKEN || "";
+  const expected = process.env.ADMIN_SETUP_TOKEN || runtimeAdminSetupToken;
   if (!expected || !safeEqual(supplied, expected)) return jsonError(res, 403, "Kurulum anahtarı geçersiz.");
   const client = await pool.connect();
   try {
@@ -248,7 +281,8 @@ app.post("/api/admin/claim", requireAuth, async (req, res, next) => {
       return jsonError(res, 409, "Yönetici kurulumu daha önce tamamlanmış.");
     }
     await client.query("UPDATE users SET is_admin = true, is_vip = true WHERE id = $1", [req.user.id]);
-    await client.query("UPDATE site_settings SET admin_claimed_at = now() WHERE id = true");
+    await client.query("UPDATE site_settings SET admin_claimed_at = now(), admin_setup_token = NULL WHERE id = true");
+    runtimeAdminSetupToken = "";
     await client.query("COMMIT");
     const updated = await pool.query("SELECT id, email, display_name, is_vip, is_admin, created_at FROM users WHERE id = $1", [req.user.id]);
     res.json({ user: publicUser(updated.rows[0]), message: "Yönetici hesabı oluşturuldu." });
@@ -353,6 +387,7 @@ app.use((error, _req, res, _next) => {
 
 const port = Number(process.env.PORT || 10000);
 ensureDatabase()
+  .then(ensureRuntimeSecrets)
   .then(() => {
     app.listen(port, "0.0.0.0", () => console.log(`Minecraft Texture Studio listening on ${port}`));
   })
